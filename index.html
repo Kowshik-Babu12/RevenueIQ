@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales & Revenue Analysis Dashboard</title>
+  <!-- Google Fonts & Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar">
+      <div class="brand-section">
+        <div class="logo-icon">RIQ</div>
+        <span class="brand-name">RevenueIQ BI</span>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <button class="menu-item active" data-tab="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard Overview</span>
+        </button>
+        <button class="menu-item" data-tab="sales">
+          <i data-lucide="trending-up"></i>
+          <span>Sales Analytics</span>
+        </button>
+        <button class="menu-item" data-tab="revenue">
+          <i data-lucide="dollar-sign"></i>
+          <span>Revenue Analytics</span>
+        </button>
+        <button class="menu-item" data-tab="products">
+          <i data-lucide="shopping-bag"></i>
+          <span>Products</span>
+        </button>
+        <button class="menu-item" data-tab="customers">
+          <i data-lucide="users"></i>
+          <span>Customers</span>
+        </button>
+        <button class="menu-item" data-tab="reports">
+          <i data-lucide="file-bar-chart"></i>
+          <span>Reports</span>
+        </button>
+        <button class="menu-item" data-tab="import">
+          <i data-lucide="database-backup"></i>
+          <span>Data Import</span>
+        </button>
+        <button class="menu-item" data-tab="settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <p>RevenueIQ BI Engine v1.0.0</p>
+      </div>
+    </aside>
+
+    <!-- TOP HEADER -->
+    <header id="top-header">
+      <div class="header-left">
+        <div class="header-title-container">
+          <h1 id="page-title">Sales & Revenue Analysis</h1>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <!-- Search bar -->
+        <div class="search-wrapper">
+          <i data-lucide="search"></i>
+          <input type="text" id="global-search" placeholder="Search orders, clients, cities...">
+        </div>
+
+        <!-- Role Based Access UI Switcher -->
+        <div class="role-badge-selector">
+          <select id="user-role-select" title="Switch User Role">
+            <option value="admin">Admin Role</option>
+            <option value="manager">Manager Role</option>
+            <option value="viewer">Viewer Role</option>
+          </select>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="header-actions">
+          <button class="action-btn" id="theme-toggle" title="Toggle Dark/Light Mode">
+            <i data-lucide="moon" id="theme-icon"></i>
+          </button>
+          <button class="action-btn" id="notification-btn" title="System Notifications">
+            <i data-lucide="bell"></i>
+            <span class="badge-dot"></span>
+          </button>
+        </div>
+
+        <!-- Profile Detail -->
+        <div class="profile-dropdown-wrapper">
+          <div class="avatar flex-center">KM</div>
+          <div class="profile-info">
+            <span class="profile-name">Kowshik M.</span>
+            <span class="profile-role" id="profile-role-display">Administrator</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY CONTENT -->
+    <main id="main-content">
+      
+      <!-- Real-time Data Refresh Indicator -->
+      <div class="status-bar">
+        <div class="status-dot"></div>
+        <span id="data-status-text">Connected: C:\Users\kowsh\Downloads\Sales Dataset.csv</span>
+        <span style="margin-left: auto;" id="last-updated-text">Last sync: Just now</span>
+      </div>
+
+      <!-- FILTER PANEL -->
+      <section class="filter-panel-card">
+        <div class="filter-grid">
+          
+          <div class="filter-group">
+            <label for="filter-date-start">Start Date</label>
+            <input type="date" id="filter-date-start">
+          </div>
+          
+          <div class="filter-group">
+            <label for="filter-date-end">End Date</label>
+            <input type="date" id="filter-date-end">
+          </div>
+          
+          <div class="filter-group">
+            <label for="filter-region">Region (State)</label>
+            <select id="filter-region">
+              <option value="">All Regions</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="">All Categories</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label for="filter-channel">Sales Channel</label>
+            <select id="filter-channel">
+              <option value="">All Channels</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-segment">Customer Segment</label>
+            <select id="filter-segment">
+              <option value="">All Segments</option>
+              <option value="corporate">Corporate Client</option>
+              <option value="consumer">Direct Consumer</option>
+              <option value="sme">Small Business</option>
+            </select>
+          </div>
+          
+          <div class="filter-actions">
+            <button class="btn btn-primary" id="btn-apply-filters">
+              <i data-lucide="check"></i> Apply
+            </button>
+            <button class="btn btn-secondary" id="btn-reset-filters">
+              <i data-lucide="refresh-cw"></i> Reset
+            </button>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- DASHBOARD OVERVIEW TAB -->
+      <div id="tab-overview" class="tab-pane-content">
+        
+        <!-- HERO KPI METRICS SECTION -->
+        <section class="kpi-section-grid" id="kpi-grid">
+          
+          <!-- KPI 1: Total Sales -->
+          <div class="kpi-card" id="card-kpi-sales">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Total Sales</span>
+              <div class="kpi-icon-container sales-icon">
+                <i data-lucide="dollar-sign"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-sales-val">₹0.00</span>
+              <span class="kpi-growth growth-up" id="kpi-sales-growth">+0.0%</span>
+            </div>
+            <div class="kpi-sparkline-wrapper">
+              <canvas class="sparkline-canvas" id="sparkline-sales"></canvas>
+            </div>
+          </div>
+          
+          <!-- KPI 2: Total Revenue (maps to profit in CSV) -->
+          <div class="kpi-card" id="card-kpi-revenue">
+            <div class="kpi-card-header">
+              <span class="kpi-title" id="kpi-revenue-label">Total Revenue</span>
+              <div class="kpi-icon-container revenue-icon">
+                <i data-lucide="wallet"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-revenue-val">₹0.00</span>
+              <span class="kpi-growth growth-up" id="kpi-revenue-growth">+0.0%</span>
+            </div>
+            <div class="kpi-sparkline-wrapper">
+              <canvas class="sparkline-canvas" id="sparkline-revenue"></canvas>
+            </div>
+          </div>
+          
+          <!-- KPI 3: Orders Completed -->
+          <div class="kpi-card" id="card-kpi-orders">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Orders Completed</span>
+              <div class="kpi-icon-container orders-icon">
+                <i data-lucide="check-square"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-orders-val">0</span>
+              <span class="kpi-growth growth-up" id="kpi-orders-growth">+0.0%</span>
+            </div>
+            <div class="kpi-sparkline-wrapper">
+              <canvas class="sparkline-canvas" id="sparkline-orders"></canvas>
+            </div>
+          </div>
+          
+          <!-- KPI 4: Average Order Value -->
+          <div class="kpi-card" id="card-kpi-aov">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Average Order Value</span>
+              <div class="kpi-icon-container aov-icon">
+                <i data-lucide="shopping-cart"></i>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value" id="kpi-aov-val">₹0</span>
+              <span class="kpi-growth growth-up" id="kpi-aov-growth">+0.0%</span>
+            </div>
+            <div class="kpi-sparkline-wrapper">
+              <canvas class="sparkline-canvas" id="sparkline-aov"></canvas>
+            </div>
+          </div>
+          
+        </section>
+
+        <!-- MAIN ANALYTICS ROW 1 -->
+        <section class="analytics-grid-row-1">
+          <!-- Monthly Sales/Revenue Trend Chart -->
+          <div class="chart-card" style="position: relative;">
+            <div class="dashboard-loading-overlay" id="loading-trend">
+              <div class="spinner"></div>
+            </div>
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <i data-lucide="activity"></i>
+                <span id="trend-chart-title">Revenue & Sales Trend</span>
+              </div>
+              <div class="chart-card-actions">
+                <div class="chart-toggle-group">
+                  <button class="chart-toggle-btn active" id="btn-toggle-revenue">Revenue</button>
+                  <button class="chart-toggle-btn" id="btn-toggle-sales">Sales</button>
+                  <button class="chart-toggle-btn" id="btn-toggle-both">Both</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrapper large-chart-wrapper">
+              <canvas id="chart-revenue-trend"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAIN ANALYTICS ROW 2 -->
+        <section class="analytics-grid-row-2">
+          
+          <!-- Regional Chart -->
+          <div class="chart-card" style="position: relative;">
+            <div class="dashboard-loading-overlay" id="loading-region">
+              <div class="spinner"></div>
+            </div>
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <i data-lucide="map"></i>
+                <span>Sales by Region (States)</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-regional-bar"></canvas>
+            </div>
+          </div>
+          
+          <!-- Category Distribution Chart -->
+          <div class="chart-card" style="position: relative;">
+            <div class="dashboard-loading-overlay" id="loading-distribution">
+              <div class="spinner"></div>
+            </div>
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <i data-lucide="pie-chart"></i>
+                <span>Revenue Distribution</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-category-donut"></canvas>
+            </div>
+          </div>
+          
+        </section>
+
+        <!-- MAIN ANALYTICS ROW 3 -->
+        <section class="analytics-grid-row-3">
+          
+          <!-- Top Performing Products Table -->
+          <div class="chart-card" style="position: relative;">
+            <div class="dashboard-loading-overlay" id="loading-products">
+              <div class="spinner"></div>
+            </div>
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <i data-lucide="award"></i>
+                <span>Top Performing Products</span>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="analytics-table">
+                <thead>
+                  <tr>
+                    <th>Product Details</th>
+                    <th>Units Sold</th>
+                    <th>Revenue Generated</th>
+                    <th>Profit Margin</th>
+                    <th>Growth Status</th>
+                  </tr>
+                </thead>
+                <tbody id="top-products-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- Business Insights Panel -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <i data-lucide="sparkles"></i>
+                <span>Business Insights</span>
+              </div>
+              <span class="badge badge-info">AI Generated</span>
+            </div>
+            <div class="insights-panel" id="insights-panel-container">
+              <!-- Insights populated dynamically -->
+            </div>
+          </div>
+          
+        </section>
+
+        <!-- DATA IMPORT & REPORT ACTIONS PANEL -->
+        <section class="import-section-grid">
+          
+          <!-- Data Import Module Card -->
+          <div class="import-card disabled-overlay-wrapper" id="import-module-wrapper">
+            <div class="chart-card-title" style="margin-bottom: 0.5rem;">
+              <i data-lucide="upload-cloud"></i>
+              <span>Data Import Module</span>
+            </div>
+            <p class="dropzone-text-subtitle" style="margin-bottom: 0.5rem;">Import dynamic sales reports to run analytics on custom transaction sets.</p>
+            
+            <div class="import-sources-grid">
+              <div class="source-item active" data-source="csv">
+                <i data-lucide="file-spreadsheet" style="color: var(--primary-blue);"></i>
+                <span>CSV Upload</span>
+              </div>
+              <div class="source-item" data-source="excel">
+                <i data-lucide="file-text" style="color: var(--primary-indigo);"></i>
+                <span>Excel Sheet</span>
+              </div>
+              <div class="source-item" data-source="mysql">
+                <i data-lucide="database" style="color: var(--primary-emerald);"></i>
+                <span>MySQL DB</span>
+              </div>
+              <div class="source-item" data-source="postgres">
+                <i data-lucide="server" style="color: var(--warning-yellow);"></i>
+                <span>Postgres</span>
+              </div>
+            </div>
+
+            <!-- Drag and Drop Area -->
+            <div class="dropzone-area" id="csv-dropzone">
+              <i data-lucide="upload"></i>
+              <span class="dropzone-text-title">Drag & Drop transaction files here</span>
+              <span class="dropzone-text-subtitle">or click to browse filesystem (.csv)</span>
+              <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+            </div>
+
+            <!-- Upload Progress bar -->
+            <div class="upload-progress-container" id="upload-progress-box">
+              <div class="progress-info">
+                <span id="upload-filename">Sales Dataset.csv</span>
+                <span id="upload-percentage">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" id="upload-progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reports & Export Module -->
+          <div class="import-card disabled-overlay-wrapper" id="export-module-wrapper">
+            <div class="chart-card-title" style="margin-bottom: 0.5rem;">
+              <i data-lucide="file-text"></i>
+              <span>Reports & Export</span>
+            </div>
+            <p class="dropzone-text-subtitle" style="margin-bottom: 1rem;">Export generated analytics and filtered data collections for stakeholder review.</p>
+            
+            <div class="reports-actions-grid">
+              <button class="btn btn-primary" id="btn-export-pdf" style="justify-content: center;">
+                <i data-lucide="file-down"></i> Export PDF Report
+              </button>
+              <button class="btn btn-secondary" id="btn-export-excel" style="justify-content: center;">
+                <i data-lucide="download"></i> Export Filtered CSV/Excel
+              </button>
+              <button class="btn btn-secondary" id="btn-download-dashboard" style="justify-content: center;">
+                <i data-lucide="image"></i> Capture Dashboard View
+              </button>
+              <button class="btn btn-secondary" id="btn-schedule-report" style="justify-content: center;">
+                <i data-lucide="calendar"></i> Schedule Weekly Digest
+              </button>
+            </div>
+          </div>
+          
+        </section>
+
+      </div>
+
+      <!-- SKELETON LOADER STATE (HIDDEN BY DEFAULT) -->
+      <div id="skeleton-loading-state" style="display: none;">
+        <section class="kpi-section-grid">
+          <div class="kpi-card skeleton">
+            <div class="skeleton-text"></div>
+            <div class="skeleton-value"></div>
+          </div>
+          <div class="kpi-card skeleton">
+            <div class="skeleton-text"></div>
+            <div class="skeleton-value"></div>
+          </div>
+          <div class="kpi-card skeleton">
+            <div class="skeleton-text"></div>
+            <div class="skeleton-value"></div>
+          </div>
+          <div class="kpi-card skeleton">
+            <div class="skeleton-text"></div>
+            <div class="skeleton-value"></div>
+          </div>
+        </section>
+        <div class="chart-card skeleton" style="margin-bottom: 1.5rem; height: 350px;"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+          <div class="chart-card skeleton" style="height: 250px;"></div>
+          <div class="chart-card skeleton" style="height: 250px;"></div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE LAYOUT (HIDDEN BY DEFAULT) -->
+      <div class="chart-card" id="empty-state-view" style="display: none; min-height: 400px; justify-content: center;">
+        <div class="empty-state-container" style="display: flex;">
+          <i data-lucide="search-code"></i>
+          <h3 class="empty-state-title">No Transaction Records Found</h3>
+          <p class="empty-state-subtitle">Your active filters returned 0 rows from the database. Try adjusting your date ranges, regions, or searching for other items.</p>
+          <button class="btn btn-primary" id="btn-empty-reset" style="margin-top: 1rem;">
+            <i data-lucide="refresh-cw"></i> Reset Filter Set
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Main Application Code -->
+  <script src="data-source.js"></script>
+  <script src="csv-parser.js"></script>
+  <script src="data-manager.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
